@@ -7,6 +7,7 @@ stack: Python, Claude (AI vision + copywriting), Apify (ad scraping), OpenAI (im
 stack_note: Built end-to-end by directing Claude Code.
 code: https://github.com/orifeinberg-dot/competitor-ad-intel
 date: 2026-10-24
+order: 2
 ---
 
 ## Hook

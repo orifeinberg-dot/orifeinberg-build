@@ -25,7 +25,8 @@ and a "Read the case study" link. Nothing else.
 ## 2b. Order on the homepage
 
 Newest first, like a blog: each project's `date` is the day it first went live on the site.
-Catalog numbers (cat. 01, 02 …) follow first-published order, so a project keeps its number.
+To pin a card, add `order: N` to its header (1 = top). Cards without one follow, newest first.
+Catalog numbers (cat. 01, 02 …) follow the order shown on the homepage.
 
 ## 3. One content file and one asset folder per project
 

@@ -18,10 +18,11 @@ layout: grid
 share_image: preview.jpg
 draft: true
 # date = the day it first goes live on the site. The homepage shows newest first,
-# and catalog numbers (cat. 01, 02 …) follow this order, so they never change.
+# and catalog numbers (cat. 01, 02 …) follow the order shown on the homepage.
 # Remove "draft: true" to publish.
 # code: use "none" if there's no public repo.
 # share_image: the picture shown when the page is shared (LinkedIn, Slack…). Defaults to the first payoff image.
+# order: a number that pins the card on the homepage (1 = top); cards without one follow, newest first.
 # layout: grid (contact sheet, default) or carousel (a swipeable row; best for decks and slides).
 ---
 

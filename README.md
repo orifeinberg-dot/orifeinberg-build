@@ -22,7 +22,8 @@ The full process and checklist is in `docs/adding-a-project.md`. The mechanics:
 
 Keep `draft: true` in the header while you work. Drafts are checked but never published.
 
-The homepage lists projects newest first by `date` (the day a project first went live).
+The homepage lists projects with an `order:` number first (1 = top), then the rest newest
+first by `date` (the day a project first went live). Hand-written cards use `data-order`.
 Hand-written cards in `src/index.html` need a `data-date`; one with `data-slug="x"` is
 replaced automatically once `content/projects/x.md` is published.
 

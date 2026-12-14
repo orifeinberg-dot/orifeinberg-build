@@ -8,6 +8,7 @@ stack_note: Built by directing Claude Code.
 code: https://github.com/orifeinberg-dot/ugc-ad-demo
 date: 2026-11-10
 share_image: ugc-share.png
+order: 3
 ---
 
 <!--

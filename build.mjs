@@ -355,10 +355,11 @@ for (const file of files) {
   published.push({ slug, ...data });
 }
 
-// homepage cards — every card (hand-written ones in src/index.html + generated ones)
-// is shown newest first. Catalog numbers follow first-published order, so a project
-// keeps its number forever. A hand-written card with data-slug="x" disappears once
-// content/projects/x.md is published (that's how old cards get migrated).
+// homepage cards — every card (hand-written ones in src/index.html + generated ones).
+// Cards with an order (order: N in a project file, data-order="N" on a hand-written card)
+// come first, lowest number on top; the rest follow, newest first. Catalog numbers
+// (cat. 01, 02 …) follow the order shown, top to bottom. A hand-written card with
+// data-slug="x" disappears once content/projects/x.md is published.
 const homePath = path.join(DIST, 'index.html');
 let home = fs.readFileSync(homePath, 'utf8');
 const START = /<!-- CARDS:START[^>]*-->/, END = '<!-- CARDS:END -->';
@@ -372,12 +373,13 @@ else {
   for (const m of home.slice(a, b).matchAll(/<article class="work-item"([^>]*)>[\s\S]*?<\/article>/g)) {
     const date = (m[1].match(/data-date="([^"]+)"/) || [])[1];
     const slug = (m[1].match(/data-slug="([^"]+)"/) || [])[1];
+    const order = (m[1].match(/data-order="(\d+)"/) || [])[1];
     if (!date) { console.log('\n✗ ERROR  a hand-written card in src/index.html has no data-date="YYYY-MM-DD"'); errorCount++; }
     if (slug && publishedSlugs.has(slug)) { console.log(`  (hand-written card "${slug}" replaced by its published content file)`); continue; }
-    cards.push({ date: date || '0000-00-00', seq: seq++, html: m[0] });
+    cards.push({ date: date || '0000-00-00', order: order ? Number(order) : null, seq: seq++, html: m[0] });
   }
   for (const p of published.sort((x, y) => x.slug.localeCompare(y.slug))) {
-    cards.push({ date: p.date, seq: seq++, html: `<article class="work-item">
+    cards.push({ date: p.date, order: /^\d+$/.test(p.order || '') ? Number(p.order) : null, seq: seq++, html: `<article class="work-item">
         <div class="label">
           <div class="cat">cat. 00</div>
           <h3><a class="card-title" href="projects/${p.slug}/">${esc(p.title)}</a></h3>
@@ -389,9 +391,16 @@ else {
         </div>
       </article>` });
   }
-  cards.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.seq - y.seq)); // oldest first
+  cards.sort((x, y) => {
+    if (x.order !== null || y.order !== null) {
+      if (x.order === null) return 1;
+      if (y.order === null) return -1;
+      if (x.order !== y.order) return x.order - y.order;
+    }
+    return x.date > y.date ? -1 : x.date < y.date ? 1 : y.seq - x.seq; // newest first
+  });
   cards.forEach((c, n) => { c.html = c.html.replace(/<div class="cat">cat\. \d+<\/div>/, `<div class="cat">cat. ${String(n + 1).padStart(2, '0')}</div>`); });
-  const out = cards.reverse().map((c) => c.html).join('\n\n      '); // newest first
+  const out = cards.map((c) => c.html).join('\n\n      ');
   home = home.slice(0, a) + '\n      ' + out + '\n      ' + home.slice(b);
   fs.writeFileSync(homePath, addAnalytics(home));
 }
@@ -407,7 +416,8 @@ ${urls.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod></ur
 `);
 const llmsPath = path.join(DIST, 'llms.txt');
 if (fs.existsSync(llmsPath)) {
-  const projects = [...published].sort((x, y) => (x.date < y.date ? 1 : -1))
+  const rank = (p) => (/^\d+$/.test(p.order || '') ? Number(p.order) : 999);
+  const projects = [...published].sort((x, y) => rank(x) - rank(y) || (x.date < y.date ? 1 : -1))
     .map((p) => `- [${p.title}](${SITE_URL}/projects/${p.slug}/): ${p.summary}`).join('\n');
   fs.writeFileSync(llmsPath, fs.readFileSync(llmsPath, 'utf8').replace('{{PROJECTS}}', projects));
 }

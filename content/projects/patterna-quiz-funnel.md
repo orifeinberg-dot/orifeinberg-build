@@ -6,6 +6,7 @@ stack: Claude, Plain HTML/CSS/JavaScript, Inline SVG, Playwright (testing)
 code: none
 date: 2026-10-24
 share_image: patterna-ads-contact-sheet.png
+order: 4
 ---
 
 <!--
